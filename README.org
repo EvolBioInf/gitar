@@ -1,4 +1,4 @@
-* GIthub Traffic At Repositories, =gitar=
+* GIthub Traffic At Repositories, [[https://owncloud.gwdg.de/index.php/s/UVyaq19PfRA2N6s][=gitar=]]
 ** Description
 Command line tool for monitoring traffic at GitHub repositories.
 
@@ -13,6 +13,11 @@ Setup the environment.
 Make the binary =bin/gitar=.
 #+begin_src bash 
   make
+#+end_src
+Conceptually, the program =gitar= wraps the =curl= calls in
+=scripts/curl.sh=, which you can run with
+#+begin_src bash
+  bash scripts/curl.sh -o <owner> -r <repo> -t <token>
 #+end_src
 
 ** License

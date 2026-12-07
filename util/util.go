@@ -29,7 +29,7 @@ func PrepLog(progName string) {
 	name = progName
 }
 
-// Check takes as argument an error. If that error is not nil, the program is exited with an error message.
+// Check takes as argument an error. If that error is not nil, the program is exited with the error message.
 func Check(err error) {
 	if err != nil {
 		log.Fatal(err)

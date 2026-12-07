@@ -1,9 +1,10 @@
 GitHub gives users access to the number of page views and clones for
 their repositories. On a given repository, this information is
 provided under $\mbox{Insights}\rightarrow\mbox{Traffic}$. It is also
-provided as part of the REST API endpoints for repository traffic. The
-problem is, these two metrics are only accessible for the past 14
-days.
+provided as part of
+the \href{https://docs.github.com/en/rest/metrics/traffic?utm_source=ld246.com&apiVersion=2026-03-10}{REST
+API} endpoints for repository traffic. The problem is, these two
+metrics are only accessible for the past 14 days.
 
 The aim of \ty{gitar}, for ``GIthub Traffic At Repositories'', is to
 make the traffic data at a given GitHub repository accessible from the
@@ -13,5 +14,29 @@ than 14 days.
 
 The program \ty{gitar} takes as input the name of a repository, the
 name of its owner, and the owner's access token. It returns a table of
-total and unique views itemized per day. Instead of views, \ty{gitar} can
-also return counts of clones.
+total and unique views itemized per day
+(Table~\ref{tab:out}A). Instead of views, \ty{gitar} can also return
+counts of clones (Table~\ref{tab:out}B).
+
+\begin{table}[ht]
+\caption{Example output of \ty{gitar} showing visits (\textbf{A}) and
+clones (\textbf{B}) over a fortnight.}\label{tab:out}
+\begin{center}
+\begin{tabular}{cc}
+\textbf{A} & \textbf{B}\\
+\begin{tabular}{crr}
+\hline
+Date & Total & Unique\\\hline
+\input{visits}\\
+\hline
+\end{tabular}
+&
+\begin{tabular}{crr}
+\hline
+Date & Total & Unique\\\hline
+\input{clones}\\
+\hline
+\end{tabular}
+\end{tabular}
+\end{center}
+\end{table}

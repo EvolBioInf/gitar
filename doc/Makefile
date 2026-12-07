@@ -1,5 +1,5 @@
 SRC1 =   gitar.tex util.tex
-SRC2 =   header.tex gitarDoc.tex
+SRC2 =   header.tex gitarDoc.tex ../gitar/json.tex visits.tex clones.tex intro.tex
 
 date = $(shell bash ../scripts/getDate.sh)
 version = $(shell bash ../scripts/getVersion.sh)

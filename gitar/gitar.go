@@ -31,7 +31,7 @@ func main() {
 	util.PrepLog("gitar")
 	u := "gitar -t <token> [option]..."
 	p := "Obtain traffic information for GitHub repositories."
-	e := "gitar -t mySecretToken -c"
+	e := "gitar -t 007 -c"
 	clio.Usage(u, p, e)
 	optV := flag.Bool("v", false, "version")
 	optT := flag.String("t", "", "token")

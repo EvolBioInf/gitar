@@ -31,12 +31,12 @@ request, and print the result.
 #+begin_export latex
 The usage consists of the actual usage message, an explanation of the
 purpose of \ty{gitar}, and an example command. Since there is no
-sensible default for the token, we make it a mandatory option.
+sensible default for the access token, we make it a mandatory option.
 #+end_export
 #+begin_src go <<Set usage, Pr. \ref{pr:git}>>=
   u := "gitar -t <token> [option]..."
   p := "Obtain traffic information for GitHub repositories."
-  e := "gitar -t mySecretToken -c"
+  e := "gitar -t 007 -c"
   clio.Usage(u, p, e)
 #+end_src
 #+begin_export latex
@@ -49,10 +49,11 @@ We import \ty{clio}.
 Apart from the obligatory version, we set the mandatory option
 token. We also set three optional options,
 \begin{enumerate}
-\item owner, \ty{-o}
-\item repository, \ty{-r}
+\item owner, \ty{-o}, with default EvolBioInf
+\item repository, \ty{-r}, with default gitar
 \item clones instead of views, \ty{-c}
 \end{enumerate}
+The names of the owner and the repository are not case sensitive.
 #+end_export
 #+begin_src go <<Set options, Pr. \ref{pr:git}>>=
   optV := flag.Bool("v", false, "version")
@@ -131,7 +132,8 @@ We import \ty{fmt}.
 #+begin_export latex
 The request header contains the authorization. It also contains the
 data format accepted and the version of the GitHub API we are
-querying.
+querying. Users won't be able to usefully manipulate these two
+variables, so we hard-code them.
 #+end_export
 #+begin_src go <<Set request header, Prl \ref{pr:git}>>=
   token := fmt.Sprintf("Bearer %s", *optT)
@@ -140,9 +142,10 @@ querying.
   req.Header.Set("X-GitHub-Api-Version", "2026-03-10")
 #+end_src
 #+begin_export latex
-To run the request we need a client, for which we set no more than
-10\,s aside. Then we run the request and check the error returned. We
-also make sure that the body of the request is eventually closed again.
+To run the request we need a client, the provision of which must not
+take longer than 10\,s. Then we run the request and check the error
+returned. We also make sure that the body of the request is eventually
+closed again.
 #+end_export
 #+begin_src go <<Run HTTP request, Pr. \ref{pr:git}>>=
   client := &http.Client{Timeout: 10 * time.Second}
@@ -158,19 +161,20 @@ We import \ty{time}.
 #+end_src
 #+begin_export latex
 The results contained in the response body are in JSON format and look
-like Figure~\ref{fig:out}.
+like Figure~\ref{fig:json}.
 \begin{figure}
   \begin{center}
-  \input{../gitar/output}
+  \input{../gitar/json}
   \end{center}
   \caption{Example JSON output returned from the \ty{views} endpoint
-    (\textbf{A}) and the \ty{clones} endpoint
-    (\textbf{B}).}\label{fig:out}
+    (\textbf{A}) and the \ty{clones} endpoint (\textbf{B}); this data
+    is rendered as Tables~\ref{tab:out} \textbf{A} \& \textbf{B} by
+    \ty{gitar}.}\label{fig:json}
 \end{figure}
 
 In order to read this result, we construct the type \ty{Results} with
 fields \ty{Counts}, \ty{Uniques}, \ty{Views}, and
-\ty{Clones}. Views and clones are itemized per day, so they are slides
+\ty{Clones}. Views and clones are itemized per day, so they are slices
 of type \ty{Day}.
 #+end_export
 #+begin_src go <<Types, Pr. \ref{pr:git}>>=
@@ -193,8 +197,8 @@ A day has a time stamp, and again a raw count and a count of unique events.
 #+end_src
 #+begin_export latex
 To print the results, we extract them from the response body and
-unmarshal their JSON content. To print the results, we construct a
-table using a tabwriter. The table has the three headers Date, Total,
+unmarshal their JSON content. Then we construct a table using a
+tabwriter. The table has the three headers Date, Total, and
 Unique. For the table body we first print the views, followed by the
 clones. Then we flush the tabwriter.
 #+end_export
@@ -220,8 +224,9 @@ We import \ty{io}, \ty{json}, \ty{tabwriter}, and \ty{os}.
   "os"
 #+end_src
 #+begin_export latex
-We add each view to the table. The time stamp returned by GitHub
-contains the date and a redundant time component, e. g.
+We add each view to the table. As shown in Figure~\ref{fig:json}, the
+time stamp returned by GitHub consists of the date and a redundant
+time component, e. g.
 \begin{verbatim}
 2026-11-23T00:00:00Z
 \end{verbatim}

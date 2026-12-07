@@ -1,12 +1,13 @@
-*~
 *.aux
 *.dvi
 *.log
 *.out
 *.pdf
 *.toc
-version.txt
+*~
+bin
 date.txt
 gitar.tex
-util.tex
 gitar/gitar
+util.tex
+version.txt

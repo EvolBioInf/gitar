@@ -3,7 +3,7 @@
 !\ty{gitar}.
 
 Its outline contains hooks for imports, functions and variables.
-\bpa{util}{pa:uti}
+\bpa{util}{pa:util}
 #+end_export
 #+begin_src go <<util.go>>=
   package util
@@ -18,7 +18,7 @@ Its outline contains hooks for imports, functions and variables.
 #+begin_export latex
 \epa
 
-\section{\ty{Version}}
+\section*{\ty{Version}}
 !\ty{Version} prints the program name, version, date, author, author
 !email, and license before it exits.
 #+end_export
@@ -47,7 +47,7 @@ We set the program name, version, and date as global variables.
   var name, version, date string
 #+end_src
 #+begin_export latex
-\section{\ty{PrepLog}}
+\section*{\ty{PrepLog}}
 !\ty{PrepLog} takes as argument the program name and sets this as the
 !prefix for error messages from the \ty{log} package.
 
@@ -69,9 +69,9 @@ We import \ty{fmt} and \ty{log}.
   "log"
 #+end_src
 #+begin_export latex
-\section{\ty{Check}}
+\section*{\ty{Check}}
 !\ty{Check} takes as argument an error. If that error is not nil, the
-!program is exited with an error message.
+!program is exited with the error message.
 #+end_export
 #+begin_src go <<Functions, Pa. \ref{pa:util}>>=
   func Check(err error) {
