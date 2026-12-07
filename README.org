@@ -1,0 +1,19 @@
+* GIthub Traffic At Repositories, =gitar=
+** Description
+Command line tool for monitoring traffic at GitHub repositories.
+
+** Author
+Bernhard Haubold, =haubold@evolbio.mpg.de=
+
+** Make the Program
+Setup the environment.
+#+begin_src bash 
+  bash scripts/setup.sh
+#+end_src
+Make the binary =bin/gitar=.
+#+begin_src bash 
+  make
+#+end_src
+
+** License
+[[https://www.gnu.org/licenses/gpl.html][GNU General Public License]]

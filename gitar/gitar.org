@@ -1,0 +1,256 @@
+#+begin_export latex
+The outline of \ty{gitar} has hooks for imports, types, and the logic
+of the main function.  \bpr{\ty{gitar}}{pr:git}
+#+end_export
+#+begin_src go <<gitar.go>>=
+  package main
+
+  import (
+  	//<<Imports, Pr. \ref{pr:git}>>
+  )
+
+  //<<Types, Pr. \ref{pr:git}>>
+  func main() {
+  	//<<Main function, Pr. \ref{pr:git}>>
+  }
+#+end_src
+#+begin_export latex
+\epr In the main function we prepare the \ty{log} package, set the
+usage, set and parse the options, construct the HTTP request, run the
+request, and print the result.
+#+end_export
+#+begin_src go <<Main function, Pr. \ref{pr:git}>>=
+  util.PrepLog("gitar")
+  //<<Set usage, Pr. \ref{pr:git}>>
+  //<<Set options, Pr. \ref{pr:git}>>
+  //<<Parse options, Pr. \ref{pr:git}>>
+  //<<Construct HTTP request, Pr. \ref{pr:git}>>
+  //<<Run HTTP request, Pr. \ref{pr:git}>>
+  //<<Print result, Pr. \ref{pr:git}>>
+#+end_src
+#+begin_export latex
+The usage consists of the actual usage message, an explanation of the
+purpose of \ty{gitar}, and an example command. Since there is no
+sensible default for the token, we make it a mandatory option.
+#+end_export
+#+begin_src go <<Set usage, Pr. \ref{pr:git}>>=
+  u := "gitar -t <token> [option]..."
+  p := "Obtain traffic information for GitHub repositories."
+  e := "gitar -t mySecretToken -c"
+  clio.Usage(u, p, e)
+#+end_src
+#+begin_export latex
+We import \ty{clio}.
+#+end_export
+#+begin_src go <<Imports, Pr. \ref{pr:git}>>=
+  "github.com/evolbioinf/clio"
+#+end_src
+#+begin_export latex
+Apart from the obligatory version, we set the mandatory option
+token. We also set three optional options,
+\begin{enumerate}
+\item owner, \ty{-o}
+\item repository, \ty{-r}
+\item clones instead of views, \ty{-c}
+\end{enumerate}
+#+end_export
+#+begin_src go <<Set options, Pr. \ref{pr:git}>>=
+  optV := flag.Bool("v", false, "version")
+  optT := flag.String("t", "", "token")
+  optO := flag.String("o", "evolbioinf", "owner")
+  optR := flag.String("r", "gitar", "repo")
+  optC := flag.Bool("c", false, "clones (default views)")
+#+end_src
+#+begin_export latex
+We import \ty{flag}.
+#+end_export
+#+begin_src go <<Imports, Pr. \ref{pr:git}>>=
+  "flag"
+#+end_src
+#+begin_export latex
+We parse the options and respond to the version request first, as this
+stops the program. If no version request was issued, we check whether
+the user set a token, and if not, exit with a friendly request for
+one.
+#+end_export
+#+begin_src go <<Parse options, Pr. \ref{pr:git}>>=
+  flag.Parse()
+  if *optV {
+  	util.Version()
+  }
+  if *optT == "" {
+  	m := "please provide an access token " +
+  		"for your repo"
+  	log.Fatal(m)
+  }
+#+end_src
+#+begin_export latex
+We import \ty{util} and \ty{log}.
+#+end_export
+#+begin_src go <<Imports, Pr. \ref{pr:git}>>=
+  "github.com/evolbioinf/gitar/util"
+  "log"
+#+end_src
+#+begin_export latex
+To construct the HTTP request, we first construct the URL, then set
+its header.
+#+end_export
+#+begin_src go <<Construct HTTP request, Pr. \ref{pr:git}>>=
+  var url string
+  //<<Construct URL, Pr. \ref{pr:git}>>
+  req, err := http.NewRequest("GET", url, nil)
+  util.Check(err)
+  //<<Set request header, Prl \ref{pr:git}>>
+#+end_src
+#+begin_export latex
+We import \ty{http}.
+#+end_export
+#+begin_src go <<Imports, Pr. \ref{pr:git}>>=
+  "net/http"
+#+end_src
+#+begin_export latex
+The URL has a constant and a variable part. We fill the variable part
+according to the options the user set.
+#+end_export
+#+begin_src go <<Construct URL, Pr. \ref{pr:git}>>=
+  c := "https://api.github.com/repos/"
+  v := "%s/%s/traffic/%s"
+  url = c + v
+  count := "views"
+  if *optC {
+  	count = "clones"
+  }
+  url = fmt.Sprintf(url, *optO, *optR, count)
+#+end_src
+#+begin_export latex
+We import \ty{fmt}.
+#+end_export
+#+begin_src go <<Imports, Pr. \ref{pr:git}>>=
+  "fmt"
+#+end_src
+#+begin_export latex
+The request header contains the authorization. It also contains the
+data format accepted and the version of the GitHub API we are
+querying.
+#+end_export
+#+begin_src go <<Set request header, Prl \ref{pr:git}>>=
+  token := fmt.Sprintf("Bearer %s", *optT)
+  req.Header.Set("Authorization", token)
+  req.Header.Set("Accept", "application/vnd.github+json")
+  req.Header.Set("X-GitHub-Api-Version", "2026-03-10")
+#+end_src
+#+begin_export latex
+To run the request we need a client, for which we set no more than
+10\,s aside. Then we run the request and check the error returned. We
+also make sure that the body of the request is eventually closed again.
+#+end_export
+#+begin_src go <<Run HTTP request, Pr. \ref{pr:git}>>=
+  client := &http.Client{Timeout: 10 * time.Second}
+  resp, err := client.Do(req)
+  util.Check(err)
+  defer resp.Body.Close()
+#+end_src
+#+begin_export latex
+We import \ty{time}.
+#+end_export
+#+begin_src go <<Imports, Pr. \ref{pr:git}>>=
+  "time"
+#+end_src
+#+begin_export latex
+The results contained in the response body are in JSON format and look
+like Figure~\ref{fig:out}.
+\begin{figure}
+  \begin{center}
+  \input{../gitar/output}
+  \end{center}
+  \caption{Example JSON output returned from the \ty{views} endpoint
+    (\textbf{A}) and the \ty{clones} endpoint
+    (\textbf{B}).}\label{fig:out}
+\end{figure}
+
+In order to read this result, we construct the type \ty{Results} with
+fields \ty{Counts}, \ty{Uniques}, \ty{Views}, and
+\ty{Clones}. Views and clones are itemized per day, so they are slides
+of type \ty{Day}.
+#+end_export
+#+begin_src go <<Types, Pr. \ref{pr:git}>>=
+  type Results struct {
+  	Count   int    `json:"count"`
+  	Uniques int    `json:"uniques"`
+  	Views   []*Day `json:"views"`
+  	Clones  []*Day `json:"clones"`
+  }
+#+end_src
+#+begin_export latex
+A day has a time stamp, and again a raw count and a count of unique events.
+#+end_export
+#+begin_src go <<Types, Pr. \ref{pr:git}>>=
+  type Day struct {
+  	Timestamp string `json:"timestamp"`
+  	Count     int    `json:"count"`
+  	Uniques   int    `json:uniques"`
+  }
+#+end_src
+#+begin_export latex
+To print the results, we extract them from the response body and
+unmarshal their JSON content. To print the results, we construct a
+table using a tabwriter. The table has the three headers Date, Total,
+Unique. For the table body we first print the views, followed by the
+clones. Then we flush the tabwriter.
+#+end_export
+#+begin_src go <<Print result, Pr. \ref{pr:git}>>=
+  d, err := io.ReadAll(resp.Body)
+  util.Check(err)
+  var results Results
+  err = json.Unmarshal(d, &results)
+  util.Check(err)
+  w := tabwriter.NewWriter(os.Stdout, 0, 1, 2, ' ', 0)
+  fmt.Fprintf(w, "# Date\tTotal\tUnique\n")
+  //<<Print views, Pr. \ref{pr:git}>>
+  //<<Print clones, Pr. \ref{pr:git}>>
+  w.Flush()
+#+end_src
+#+begin_export latex
+We import \ty{io}, \ty{json}, \ty{tabwriter}, and \ty{os}.
+#+end_export
+#+begin_src go <<Imports, Pr. \ref{pr:git}>>=
+  "io"
+  "encoding/json"
+  "text/tabwriter"
+  "os"
+#+end_src
+#+begin_export latex
+We add each view to the table. The time stamp returned by GitHub
+contains the date and a redundant time component, e. g.
+\begin{verbatim}
+2026-11-23T00:00:00Z
+\end{verbatim}
+We remove the time by splitting the time stamp at ``T''.
+#+end_export
+#+begin_src go <<Print views, Pr. \ref{pr:git}>>=
+  for _, view := range results.Views {
+  	date := strings.Split(view.Timestamp, "T")[0]
+  	fmt.Fprintf(w, "%s\t%d\t%d\n",
+  		date,
+  		view.Count,
+  		view.Uniques)
+  }
+#+end_src
+#+begin_export latex
+We import \ty{strings}.
+#+end_export
+#+begin_src go <<Imports, Pr. \ref{pr:git}>>=
+  "strings"
+#+end_src
+#+begin_export latex
+Similarly, we add each clone to the table.
+#+end_export
+#+begin_src go <<Print clones, Pr. \ref{pr:git}>>=
+  for _, clone := range results.Clones {
+  	date := strings.Split(clone.Timestamp, "T")[0]
+  	fmt.Fprintf(w, "%s\t%d\t%d\n",
+  		date,
+  		clone.Count,
+  		clone.Uniques)
+  }
+#+end_src

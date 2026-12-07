@@ -1,0 +1,17 @@
+GitHub gives users access to the number of page views and clones for
+their repositories. On a given repository, this information is
+provided under $\mbox{Insights}\rightarrow\mbox{Traffic}$. It is also
+provided as part of the REST API endpoints for repository traffic. The
+problem is, these two metrics are only accessible for the past 14
+days.
+
+The aim of \ty{gitar}, for ``GIthub Traffic At Repositories'', is to
+make the traffic data at a given GitHub repository accessible from the
+Unix command line. This can be used, for example, to repeatedly query
+a repo with a cron job to monitor traffic over longer periods of time
+than 14 days.
+
+The program \ty{gitar} takes as input the name of a repository, the
+name of its owner, and the owner's access token. It returns a table of
+total and unique views itemized per day. Instead of views, \ty{gitar} can
+also return counts of clones.

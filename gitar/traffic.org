@@ -1,0 +1,104 @@
+#+begin_export latex
+GitHub gives users access to two pieces of traffic information about
+their repos, visitors and clones. On a given repository this
+information is provided under
+$\mbox{Insights}\rightarrow\mbox{Traffic}$. It is also provided as
+part of the REST API endpoints for repository traffic. The problem is,
+these two metrics are only accessible for the past 14 days.
+
+The aim of \ty{traffic} is to make the traffic data at a given GitHub
+repository accessible from the Unix command line. This can be used,
+for example, to repeatedly query a repo with a cron job to monitor
+traffic over longer periods of time than 14 days.
+
+The program \ty{traffic} takes as input the name of a repository, the
+name of its owner, and the owner's access token. It returns a table of
+visits itemized per day. By default these are raw counts, but the user
+can opt for unique counts instead. Instead of visits, \ty{traffic} can
+also return counts of clones.
+
+The outline of \ty{traffic} has hooks for imports and the logic of the
+main function.
+\bpr{\ty{traffic}}{pr:tra}
+#+end_export
+#+begin_src go <<traffic.go>>=
+  package main
+
+  import (
+  	//<<Imports, Pr. \ref{pr:tra}>>
+  )
+
+  func main() {
+  	//<<Main function, \ref{pr:tra}>>
+  }
+#+end_src
+#+begin_export latex
+\epr In the main function we prepare the \ty{log} package, set the
+usage, set and parse the options, construct the query, run the query,
+and print the result.
+#+end_export
+#+begin_src go <<Main function, Pr. \ref{pr:tra}>>=
+  util.PrepLog("traffic")
+  //<<Set usage>>
+  //<<Set options, Pr. \ref{pr:tra}>>
+  //<<Parse options, Pr. \ref{pr:tra}>>
+  //<<Construct query, Pr. \ref{pr:tra}>>
+  //<<Run query, Pr. \ref{pr:tra}>>
+  //<<Print result, Pr. \ref{pr:tra}>>
+#+end_src
+#+begin_export latex
+The usage consists of the actual usage message, an explanation of the
+purpose of \ty{traffic}, and an example command. Since there is no
+sensible default for the token, we make it a mandatory option.
+#+end_export
+#+begin_src go <<Set usage, Pr. \ref{pr:tra}>>=
+  u := "traffic -t <token> [option]..."
+  p := "Obtain traffic information for a GitHub repository."
+  e := "traffic -t mySecretToken -c"
+  clio.Usage(u, p, e)
+#+end_src
+#+begin_export latex
+We import \ty{clio}.
+#+end_export
+#+begin_src go <<Imports, Pr. \ref{pr:tra}>>=
+  "github.com/evolbioinf/traffic"
+#+end_src
+#+begin_export latex
+Apart from the obligatory version, we the mandatory option owner. We
+also set four optional options, owner (\ty{-o}), repository (\ty{-r}),
+clones (\ty{-c}), and unique (\ty{-u}).
+#+end_export
+#+begin_src go <<Set options, Pr. \ref{pr:tra}>>=
+  optV := flag.Bool("v", false, "version")
+  optT := flag.String("t", "", "token")
+  optO := flag.String("o", "evolbioinf", "owner")
+  optR := flag.String("r", "andi", "repo")
+  optC := flag.Bool("c", false, "clones (default visits)")
+  optU := flag.Bool("u", false, "unique (default raw)")
+#+end_src
+#+begin_export latex
+We import \ty{flag}.
+#+end_export
+#+begin_export latex
+We parse the options and respond to the version request first. Then we
+check whether the user set a token, and if not, exit with a friendly
+message.
+#+end_export
+#+begin_src go <<Parse options, Pr. \ref{pr:tra}>>=
+  flag.Parse()
+  if optV {
+  	util.PrintInfo()
+  }
+  if optT == "" {
+  	m := "please provide an access token " +
+  		"for your repo"
+  	log.Fatal(m)
+  }
+#+end_src
+#+begin_export latex
+We import \ty{util}.
+#+end_export
+
+  //<<Construct query, Pr. \ref{pr:tra}>>
+  //<<Run query, Pr. \ref{pr:tra}>>
+  //<<Print result, Pr. \ref{pr:tra}>>
