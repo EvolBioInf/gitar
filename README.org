@@ -7,17 +7,16 @@ own.
 EvolBioInf, =mourato|haubold@evolbio.mpg.de=
 
 ** Make the Program
-On a Debian-style system you can setup the environment.
+On a Ubuntu system you can setup the environment.
 #+begin_src bash 
   bash scripts/setup.sh
 #+end_src
-In case you don't have a Debian-style system available, you can use
-our Docker of a minimal Unix box, [[https://hub.docker.com/r/haubold/mix][mix]]. Once the system is set up, make
-the binary =bin/gitar=.
+In case you don't have Ubuntu available, you can use our Docker of a
+minimal Unix box, [[https://hub.docker.com/r/haubold/mix][mix]], which runs Ubuntu. Once your system is set up,
+make the binary =bin/gitar=.
 #+begin_src bash 
   make
 #+end_src
-
 
 Conceptually, the program =gitar= wraps the =curl= calls in
 =scripts/curl.sh=, which you can run with
