@@ -1,4 +1,4 @@
-* Monitor the Traffic at Your GitHub Repositories, [[https://owncloud.gwdg.de/index.php/s/UVyaq19PfRA2N6s][=gitar=]]
+* Monitor the Traffic at Your GitHub Repositories, [[https://owncloud.gwdg.de/index.php/s/UVyaq19PfRA2N6s][gitar]]
 ** Description
 Command line tool for monitoring traffic at GitHub repositories you
 own.
@@ -7,14 +7,18 @@ own.
 EvolBioInf, =mourato|haubold@evolbio.mpg.de=
 
 ** Make the Program
-Setup the environment.
+On a Debian-style system you can setup the environment.
 #+begin_src bash 
   bash scripts/setup.sh
 #+end_src
-Make the binary =bin/gitar=.
+In case you don't have a Debian-style system available, you can use
+our Docker of a minimal Unix box, [[https://hub.docker.com/r/haubold/mix][mix]]. Once the system is set up, make
+the binary =bin/gitar=.
 #+begin_src bash 
   make
 #+end_src
+
+
 Conceptually, the program =gitar= wraps the =curl= calls in
 =scripts/curl.sh=, which you can run with
 #+begin_src bash
